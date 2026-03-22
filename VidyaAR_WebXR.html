@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>VidyaAR — AR Mode</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #010e1a; color: #e0f7ff; font-family: 'Segoe UI', sans-serif; overflow: hidden; height: 100vh; }
+
+/* SPLASH SCREEN */
+#splash {
+  position: fixed; inset: 0; z-index: 100;
+  background: linear-gradient(160deg, #010e1a 0%, #02243a 60%, #010e1a 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 0; padding: 30px 24px;
+}
+.splash-grid {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(rgba(0,229,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,255,0.04) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+.splash-logo { font-size: 38px; font-weight: 800; color: #00e5ff; letter-spacing: 4px; margin-bottom: 4px; }
+.splash-tagline { font-size: 13px; color: rgba(0,229,255,0.5); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 36px; }
+.splash-visual {
+  width: 180px; height: 180px; border-radius: 50%;
+  border: 1.5px solid rgba(0,229,255,0.25);
+  display: flex; align-items: center; justify-content: center;
+  position: relative; margin-bottom: 36px;
+}
+.splash-visual::before {
+  content: ''; position: absolute; inset: -12px; border-radius: 50%;
+  border: 1px solid rgba(0,229,255,0.12);
+}
+.splash-visual::after {
+  content: ''; position: absolute; inset: -24px; border-radius: 50%;
+  border: 1px dashed rgba(0,229,255,0.08);
+}
+.splash-icon { font-size: 80px; animation: float 3s ease-in-out infinite; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+.splash-title { font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 8px; text-align: center; }
+.splash-desc { font-size: 14px; color: rgba(224,247,255,0.55); text-align: center; line-height: 1.7; margin-bottom: 32px; max-width: 300px; }
+
+#startARBtn {
+  background: rgba(0,229,255,0.12); border: 1.5px solid #00e5ff;
+  color: #00e5ff; font-size: 17px; font-weight: 700;
+  padding: 16px 40px; border-radius: 50px; cursor: pointer;
+  letter-spacing: 2px; text-transform: uppercase;
+  transition: all 0.2s; width: 100%; max-width: 280px;
+}
+#startARBtn:active { background: rgba(0,229,255,0.25); transform: scale(0.97); }
+#noArMsg { font-size: 13px; color: rgba(255,100,100,0.8); margin-top: 16px; text-align: center; display: none; line-height: 1.6; }
+
+/* ORGAN SELECTOR */
+#organSelector {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+  background: rgba(1,14,26,0.92); border-top: 1px solid rgba(0,229,255,0.2);
+  padding: 12px 16px 20px; display: none;
+}
+.os-label { font-size: 10px; color: rgba(0,229,255,0.5); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 10px; }
+.os-scroll { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.os-scroll::-webkit-scrollbar { display: none; }
+.os-btn {
+  flex-shrink: 0; background: rgba(0,229,255,0.06); border: 1px solid rgba(0,229,255,0.2);
+  border-radius: 12px; padding: 10px 14px; cursor: pointer; text-align: center;
+  transition: all 0.2s; min-width: 76px;
+}
+.os-btn.active, .os-btn:active { background: rgba(0,229,255,0.18); border-color: #00e5ff; }
+.os-btn .ob-icon { font-size: 24px; margin-bottom: 4px; }
+.os-btn .ob-name { font-size: 10px; color: rgba(224,247,255,0.7); display: block; }
+.os-btn .ob-hindi { font-size: 9px; color: rgba(0,229,255,0.5); display: block; }
+
+/* AR HUD */
+#arHUD {
+  position: fixed; inset: 0; z-index: 30; pointer-events: none; display: none;
+}
+.hud-corner { position: absolute; width: 28px; height: 28px; }
+.hud-tl { top: 16px; left: 16px; border-top: 2px solid rgba(0,229,255,0.6); border-left: 2px solid rgba(0,229,255,0.6); border-radius: 2px 0 0 0; }
+.hud-tr { top: 16px; right: 16px; border-top: 2px solid rgba(0,229,255,0.6); border-right: 2px solid rgba(0,229,255,0.6); border-radius: 0 2px 0 0; }
+.hud-bl { bottom: 160px; left: 16px; border-bottom: 2px solid rgba(0,229,255,0.6); border-left: 2px solid rgba(0,229,255,0.6); border-radius: 0 0 0 2px; }
+.hud-br { bottom: 160px; right: 16px; border-bottom: 2px solid rgba(0,229,255,0.6); border-right: 2px solid rgba(0,229,255,0.6); border-radius: 0 0 2px 0; }
+#statusMsg {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  background: rgba(1,14,26,0.75); border: 1px solid rgba(0,229,255,0.3);
+  border-radius: 12px; padding: 12px 20px; font-size: 14px; color: #00e5ff;
+  text-align: center; letter-spacing: 1px; white-space: nowrap; pointer-events: none;
+}
+#organLabel {
+  position: absolute; top: 20px; left: 50%; transform: translateX(-50%);
+  font-size: 11px; color: rgba(0,229,255,0.6); letter-spacing: 3px; text-transform: uppercase;
+}
+
+/* INFO CARD (shown after placement) */
+#infoCard {
+  position: fixed; top: 16px; left: 16px; right: 16px; z-index: 60;
+  background: rgba(1,14,26,0.92); border: 1px solid rgba(0,229,255,0.25);
+  border-radius: 16px; padding: 16px; display: none;
+  pointer-events: all; max-height: 45vh; overflow-y: auto;
+}
+.ic-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.ic-icon { font-size: 32px; }
+.ic-name { font-size: 20px; font-weight: 700; color: #fff; }
+.ic-hindi { font-size: 14px; color: #00e5ff; }
+.ic-close { margin-left: auto; background: rgba(0,229,255,0.1); border: 1px solid rgba(0,229,255,0.3); color: #00e5ff; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 13px; pointer-events: all; }
+.ic-desc { font-size: 13px; color: rgba(224,247,255,0.65); line-height: 1.7; margin-bottom: 12px; }
+.ic-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.ic-stat { background: rgba(0,229,255,0.06); border: 1px solid rgba(0,229,255,0.15); border-radius: 8px; padding: 8px 10px; }
+.ic-stat-l { font-size: 9px; color: rgba(0,229,255,0.5); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; }
+.ic-stat-v { font-size: 14px; font-weight: 600; color: #e0f7ff; }
+.ic-fact { font-size: 12px; color: rgba(224,247,255,0.6); padding: 6px 0; border-bottom: 1px solid rgba(0,229,255,0.08); line-height: 1.5; }
+.ic-fact:last-child { border-bottom: none; }
+
+/* Tap button */
+#tapPlaceBtn {
+  position: fixed; bottom: 175px; left: 50%; transform: translateX(-50%);
+  z-index: 55; pointer-events: all; display: none;
+  background: #00e5ff; color: #010e1a; font-weight: 800;
+  font-size: 16px; padding: 14px 36px; border-radius: 50px;
+  border: none; cursor: pointer; letter-spacing: 1px;
+  box-shadow: 0 0 20px rgba(0,229,255,0.4);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{box-shadow:0 0 20px rgba(0,229,255,0.4)} 50%{box-shadow:0 0 35px rgba(0,229,255,0.7)} }
+
+#canvas3d { position: fixed; inset: 0; z-index: 10; display: none; }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-grid"></div>
+  <div class="splash-logo">VidyaAR</div>
+  <div class="splash-tagline">Augmented Reality Learning</div>
+  <div class="splash-visual">
+    <div class="splash-icon" id="splashIcon">🫀</div>
+  </div>
+  <div class="splash-title">Maanav Sharir — AR Mode</div>
+  <div class="splash-desc">Phone camera se real table ya floor par 3D organs dekho. Touch karo, ghuma'o, seekho!</div>
+  <button id="startARBtn" onclick="startAR()">
+    🔬 AR Start Karo
+  </button>
+  <div id="noArMsg"></div>
+</div>
+
+<!-- THREE.JS CANVAS -->
+<canvas id="canvas3d"></canvas>
+
+<!-- AR HUD -->
+<div id="arHUD">
+  <div class="hud-corner hud-tl"></div>
+  <div class="hud-corner hud-tr"></div>
+  <div class="hud-corner hud-bl"></div>
+  <div class="hud-corner hud-br"></div>
+  <div id="organLabel">Select organ below</div>
+  <div id="statusMsg">📱 Camera ko flat surface par point karo...</div>
+</div>
+
+<!-- PLACE BUTTON -->
+<button id="tapPlaceBtn" onclick="placeOrgan()">📍 Yahan Rakho</button>
+
+<!-- INFO CARD -->
+<div id="infoCard">
+  <div class="ic-header">
+    <div class="ic-icon" id="icIcon"></div>
+    <div>
+      <div class="ic-name" id="icName"></div>
+      <div class="ic-hindi" id="icHindi"></div>
+    </div>
+    <button class="ic-close" onclick="closeInfo()">✕ Band Karo</button>
+  </div>
+  <div class="ic-desc" id="icDesc"></div>
+  <div class="ic-stats" id="icStats"></div>
+  <div id="icFacts"></div>
+</div>
+
+<!-- ORGAN SELECTOR -->
+<div id="organSelector">
+  <div class="os-label">Organ chunno — jo table par rakhna ho</div>
+  <div class="os-scroll" id="organScroll"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const organs = [
+  { id:'heart', icon:'❤️', name:'Heart', hindi:'हृदय', color:0xff3c50, shape:'heart',
+    desc:'Hriday hamare sharir ka pump hai. Yeh poore sharir mein rakt pump karta hai — ek din mein lagbhag 1 lakh baar dhad​kata hai.',
+    stats:[{l:'Size',v:'Mutthi jitna'},{l:'Beats/day',v:'~1 Lakh'},{l:'Blood pump',v:'7500 L/day'},{l:'Weight',v:'300g'}],
+    facts:['Hriday ek din mein 7,500 liter rakt pump karta hai','Hriday ki maanspe​shi kabhi nahi thakti','Ek jeevan mein 2.5 arab se zyada baar dhadakta hai']
+  },
+  { id:'brain', icon:'🧠', name:'Brain', hindi:'मस्तिष्क', color:0xb464ff, shape:'brain',
+    desc:'Mastishk hamare sharir ka computer hai. Yeh sochne, yaad rakhne, dekhne, sunne aur sabhi shahirik kriyaon ko niyantrit karta hai.',
+    stats:[{l:'Weight',v:'1.4 kg'},{l:'Neurons',v:'86 Billion'},{l:'Speed',v:'120 m/s'},{l:'Energy',v:'20% body'}],
+    facts:['Mastishk mein 86 arab nerve cells hain','Sote samay bhi mastishk kaam karta hai','Mastishk ka 73% paani se bana hai']
+  },
+  { id:'lungs', icon:'🫁', name:'Lungs', hindi:'फेफड़े', color:0x64b4ff, shape:'lungs',
+    desc:'Phephhde shwasan tantra ke mukhy ang hain. Hawa mein se oxygen rakt mein jaati hai aur carbon dioxide bahar nikalti hai.',
+    stats:[{l:'Capacity',v:'6 Liters'},{l:'Breaths/day',v:'~23,000'},{l:'Surface area',v:'75 sq m'},{l:'Alveoli',v:'600 Million'}],
+    facts:['Dahina phephhda baaye se thoda bada hota hai','Ek din mein 23,000 baar saans lete hain','Phephhdon ki surface area ek tennis court jitni hai']
+  },
+  { id:'kidneys', icon:'🫘', name:'Kidneys', hindi:'गुर्दे', color:0xff783c, shape:'kidney',
+    desc:'Gurde hamare sharir ke filter hain. Yeh rakt se vishele padarth aur atirikt paani ko alag karke mutra banate hain.',
+    stats:[{l:'Filter/day',v:'200 L'},{l:'Urine/day',v:'1-2 L'},{l:'Nephrons',v:'1M each'},{l:'Size',v:'Mutthi jitna'}],
+    facts:['Gurde roz 200 liter rakt filter karte hain','Ek gurde ke bina bhi insaan ji sakta hai','Dono gurdon mein 20 lakh nephrons hain']
+  },
+  { id:'stomach', icon:'🫃', name:'Stomach', hindi:'आमाशय', color:0xffb300, shape:'stomach',
+    desc:'Aamaashay pachan tantra ka mukhya hissa hai. Yahan khana hydrochloric acid ke saath milkar pachta hai.',
+    stats:[{l:'Volume',v:'1-2 Liters'},{l:'pH',v:'1.5-3.5'},{l:'Acid',v:'HCl'},{l:'Time',v:'4-5 hours'}],
+    facts:['Aamaashay mein itna tez acid hota hai ki zinc ko bhi gala sakta hai','Khali pet aamaashay mutthi jitna hota hai','Har 2 hafte naya mucus layer banta hai']
+  },
+  { id:'eyes', icon:'👁️', name:'Eyes', hindi:'आँखें', color:0x00e5ff, shape:'sphere',
+    desc:'Aankhein hamaari drishti indriya hain. Aankhon mein ek lens hota hai jo prakash ko focus karta hai aur retina par image banata hai.',
+    stats:[{l:'Megapixels',v:'576 MP'},{l:'Colors',v:'10 Million'},{l:'Blink/day',v:'20,000'},{l:'Muscles',v:'6 per eye'}],
+    facts:['Maanav aankhein 576 megapixel ke barabar hain','Hum 10 million alag rang dekh sakte hain','Cornea mein koi rakt nahi bahta']
+  }
+];
+
+let selectedOrgan = organs[0];
+let scene, camera, renderer, xrSession = null;
+let reticle, organMesh, hitTestSource = null, hitTestSourceRequested = false;
+let placed = false, surfaceFound = false;
+let currentMatrix = new THREE.Matrix4();
+const clock = new THREE.Clock();
+let splashInterval;
+const splashIcons = ['❤️','🧠','🫁','🫘','🫃','👁️'];
+let splashIdx = 0;
+
+// Animate splash icon
+splashInterval = setInterval(() => {
+  splashIdx = (splashIdx+1) % splashIcons.length;
+  document.getElementById('splashIcon').textContent = splashIcons[splashIdx];
+}, 1200);
+
+// Build organ selector
+const scroll = document.getElementById('organScroll');
+organs.forEach(o => {
+  const btn = document.createElement('div');
+  btn.className = 'os-btn' + (o.id === selectedOrgan.id ? ' active' : '');
+  btn.innerHTML = `<div class="ob-icon">${o.icon}</div><span class="ob-name">${o.name}</span><span class="ob-hindi">${o.hindi}</span>`;
+  btn.onclick = () => {
+    document.querySelectorAll('.os-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedOrgan = o;
+    if (placed) { removeOrganMesh(); placed = false; document.getElementById('infoCard').style.display='none'; document.getElementById('tapPlaceBtn').style.display='none'; }
+    document.getElementById('organLabel').textContent = o.name + ' — ' + o.hindi;
+    updateStatus('📱 Camera ko flat surface par point karo...');
+  };
+  scroll.appendChild(btn);
+});
+
+function createOrganMesh(organ) {
+  if (organMesh) { scene.remove(organMesh); organMesh = null; }
+  const group = new THREE.Group();
+  const mat = new THREE.MeshPhongMaterial({ color: organ.color, transparent: true, opacity: 0.88, shininess: 80 });
+  const wireMat = new THREE.MeshBasicMaterial({ color: organ.color, wireframe: true, transparent: true, opacity: 0.15 });
+
+  let mainGeo;
+  if (organ.shape === 'heart') {
+    mainGeo = new THREE.SphereGeometry(0.06, 16, 16);
+    const m1 = new THREE.Mesh(mainGeo, mat);
+    const m2 = new THREE.Mesh(mainGeo, mat);
+    m1.position.set(-0.04, 0.03, 0); m2.position.set(0.04, 0.03, 0);
+    const coneG = new THREE.ConeGeometry(0.07, 0.12, 16);
+    const cone = new THREE.Mesh(coneG, mat);
+    cone.rotation.z = Math.PI; cone.position.y = -0.03;
+    group.add(m1, m2, cone);
+  } else if (organ.shape === 'brain') {
+    mainGeo = new THREE.SphereGeometry(0.08, 16, 12);
+    const brain = new THREE.Mesh(mainGeo, mat);
+    const smallG = new THREE.SphereGeometry(0.055, 12, 10);
+    const small = new THREE.Mesh(smallG, mat);
+    small.position.set(0, -0.04, 0.02);
+    group.add(brain, small);
+    // Add wireframe overlay
+    const wf = new THREE.Mesh(new THREE.SphereGeometry(0.082, 16, 12), wireMat);
+    group.add(wf);
+  } else if (organ.shape === 'lungs') {
+    const lG = new THREE.SphereGeometry(0.065, 12, 12);
+    lG.scale(0.8, 1.3, 0.7);
+    const left = new THREE.Mesh(lG, mat); left.position.set(-0.07, 0, 0);
+    const rG = new THREE.SphereGeometry(0.075, 12, 12);
+    rG.scale(0.8, 1.3, 0.7);
+    const right = new THREE.Mesh(rG, mat); right.position.set(0.07, 0, 0);
+    group.add(left, right);
+  } else if (organ.shape === 'kidney') {
+    const kG = new THREE.SphereGeometry(0.06, 12, 10);
+    kG.scale(0.75, 1.1, 0.65);
+    const left = new THREE.Mesh(kG, mat); left.position.set(-0.07, 0, 0);
+    const right = new THREE.Mesh(kG.clone(), mat); right.position.set(0.07, 0, 0);
+    group.add(left, right);
+  } else if (organ.shape === 'stomach') {
+    mainGeo = new THREE.SphereGeometry(0.08, 16, 12);
+    mainGeo.scale(1.2, 0.85, 0.75);
+    group.add(new THREE.Mesh(mainGeo, mat));
+  } else {
+    mainGeo = new THREE.SphereGeometry(0.07, 16, 16);
+    group.add(new THREE.Mesh(mainGeo, mat));
+  }
+
+  // Glow ring
+  const ringG = new THREE.RingGeometry(0.11, 0.13, 32);
+  const ringM = new THREE.MeshBasicMaterial({ color: organ.color, side: THREE.DoubleSide, transparent: true, opacity: 0.3 });
+  const ring = new THREE.Mesh(ringG, ringM);
+  ring.rotation.x = -Math.PI/2; ring.position.y = -0.01;
+  group.add(ring);
+
+  // Label (floating text via sprite)
+  group.userData = { ring, organ };
+  organMesh = group;
+  scene.add(organMesh);
+  return group;
+}
+
+function removeOrganMesh() {
+  if (organMesh) { scene.remove(organMesh); organMesh = null; }
+}
+
+async function startAR() {
+  if (!navigator.xr) {
+    showNoAR();
+    return;
+  }
+  const supported = await navigator.xr.isSessionSupported('immersive-ar').catch(() => false);
+  if (!supported) {
+    showNoAR();
+    return;
+  }
+  clearInterval(splashInterval);
+  initThree();
+  try {
+    xrSession = await navigator.xr.requestSession('immersive-ar', {
+      requiredFeatures: ['hit-test'],
+      optionalFeatures: ['dom-overlay'],
+      domOverlay: { root: document.body }
+    });
+    document.getElementById('splash').style.display = 'none';
+    document.getElementById('arHUD').style.display = 'block';
+    document.getElementById('organSelector').style.display = 'block';
+    document.getElementById('canvas3d').style.display = 'block';
+    document.getElementById('organLabel').textContent = selectedOrgan.name + ' — ' + selectedOrgan.hindi;
+    renderer.xr.setReferenceSpaceType('local');
+    await renderer.xr.setSession(xrSession);
+    renderer.setAnimationLoop(onXRFrame);
+    xrSession.addEventListener('end', onSessionEnd);
+  } catch(e) {
+    showNoAR('Camera permission denied ya koi error aaya. Browser settings mein camera allow karo.');
+  }
+}
+
+function initThree() {
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(70, window.innerWidth/window.innerHeight, 0.01, 100);
+  renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('canvas3d'), alpha: true, antialias: true });
+  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.xr.enabled = true;
+
+  // Lights
+  const ambient = new THREE.AmbientLight(0xffffff, 0.6);
+  const dir = new THREE.DirectionalLight(0x00e5ff, 1.2);
+  dir.position.set(1, 2, 1);
+  const point = new THREE.PointLight(0xffffff, 0.8, 2);
+  point.position.set(0, 1, 0);
+  scene.add(ambient, dir, point);
+
+  // Reticle (surface indicator)
+  const reticleG = new THREE.RingGeometry(0.05, 0.065, 32);
+  const reticleM = new THREE.MeshBasicMaterial({ color: 0x00e5ff, side: THREE.DoubleSide, transparent: true, opacity: 0.8 });
+  reticle = new THREE.Mesh(reticleG, reticleM);
+  reticle.rotation.x = -Math.PI/2;
+  reticle.matrixAutoUpdate = false;
+  reticle.visible = false;
+  scene.add(reticle);
+
+  // Reticle outer ring
+  const outerG = new THREE.RingGeometry(0.09, 0.1, 32);
+  const outerM = new THREE.MeshBasicMaterial({ color: 0x00e5ff, side: THREE.DoubleSide, transparent: true, opacity: 0.3 });
+  const outer = new THREE.Mesh(outerG, outerM);
+  outer.rotation.x = -Math.PI/2;
+  outer.matrixAutoUpdate = false;
+  reticle.userData.outer = outer;
+  scene.add(outer);
+}
+
+function onXRFrame(time, frame) {
+  if (!frame) return;
+  const refSpace = renderer.xr.getReferenceSpace();
+  const session = renderer.xr.getSession();
+
+  if (!hitTestSourceRequested) {
+    session.requestReferenceSpace('viewer').then(vs => {
+      session.requestHitTestSource({ space: vs }).then(src => { hitTestSource = src; });
+    });
+    hitTestSourceRequested = true;
+  }
+
+  if (hitTestSource) {
+    const hits = frame.getHitTestResults(hitTestSource);
+    if (hits.length > 0) {
+      const hit = hits[0];
+      const pose = hit.getPose(refSpace);
+      reticle.visible = true;
+      reticle.matrix.fromArray(pose.transform.matrix);
+      if (reticle.userData.outer) {
+        reticle.userData.outer.matrix.fromArray(pose.transform.matrix);
+        reticle.userData.outer.visible = true;
+      }
+      currentMatrix.fromArray(pose.transform.matrix);
+      if (!surfaceFound) {
+        surfaceFound = true;
+        updateStatus('✅ Surface mila! Neeche "Yahan Rakho" dabao');
+        document.getElementById('tapPlaceBtn').style.display = 'block';
+      }
+    } else {
+      reticle.visible = false;
+      if (reticle.userData.outer) reticle.userData.outer.visible = false;
+      surfaceFound = false;
+      if (!placed) {
+        updateStatus('📱 Camera ko flat surface par point karo...');
+        document.getElementById('tapPlaceBtn').style.display = 'none';
+      }
+    }
+  }
+
+  // Animate placed organ
+  if (organMesh && placed) {
+    const t = clock.getElapsedTime();
+    organMesh.rotation.y = t * 0.8;
+    organMesh.position.y += Math.sin(t * 1.5) * 0.0001;
+    if (organMesh.userData.ring) {
+      organMesh.userData.ring.rotation.z = t * 0.5;
+    }
+  }
+  renderer.render(scene, camera);
+}
+
+function placeOrgan() {
+  if (!surfaceFound && !placed) return;
+  placed = true;
+  reticle.visible = false;
+  if (reticle.userData.outer) reticle.userData.outer.visible = false;
+  document.getElementById('tapPlaceBtn').style.display = 'none';
+  updateStatus('');
+
+  const pos = new THREE.Vector3();
+  pos.setFromMatrixPosition(currentMatrix);
+
+  createOrganMesh(selectedOrgan);
+  organMesh.position.copy(pos);
+  organMesh.position.y += 0.01;
+
+  // Show info card
+  showInfoCard(selectedOrgan);
+}
+
+function showInfoCard(o) {
+  document.getElementById('icIcon').textContent = o.icon;
+  document.getElementById('icName').textContent = o.name;
+  document.getElementById('icHindi').textContent = o.hindi;
+  document.getElementById('icDesc').textContent = o.desc;
+  let s = '';
+  o.stats.forEach(st => { s += `<div class="ic-stat"><div class="ic-stat-l">${st.l}</div><div class="ic-stat-v">${st.v}</div></div>`; });
+  document.getElementById('icStats').innerHTML = s;
+  let f = '';
+  o.facts.forEach(fact => { f += `<div class="ic-fact">› ${fact}</div>`; });
+  document.getElementById('icFacts').innerHTML = f;
+  document.getElementById('infoCard').style.display = 'block';
+}
+
+function closeInfo() {
+  document.getElementById('infoCard').style.display = 'none';
+}
+
+function updateStatus(msg) {
+  const el = document.getElementById('statusMsg');
+  el.textContent = msg;
+  el.style.display = msg ? 'block' : 'none';
+}
+
+function showNoAR(msg) {
+  const m = document.getElementById('noArMsg');
+  m.style.display = 'block';
+  m.innerHTML = msg || `
+    ⚠️ <strong>AR support nahi mila.</strong><br><br>
+    Check karo:<br>
+    ✅ Chrome browser use karo (latest)<br>
+    ✅ HTTPS website se open karo<br>
+    ✅ Android 8+ phone chahiye<br>
+    ✅ Google Play Services for AR install karo<br><br>
+    <a href="https://play.google.com/store/apps/details?id=com.google.ar.core" 
+       style="color:#00e5ff" target="_blank">➤ ARCore Download karo</a>
+  `;
+  document.getElementById('startARBtn').disabled = true;
+  document.getElementById('startARBtn').style.opacity = '0.4';
+}
+
+function onSessionEnd() {
+  hitTestSource = null; hitTestSourceRequested = false;
+  placed = false; surfaceFound = false;
+  document.getElementById('arHUD').style.display = 'none';
+  document.getElementById('organSelector').style.display = 'none';
+  document.getElementById('infoCard').style.display = 'none';
+  document.getElementById('tapPlaceBtn').style.display = 'none';
+  document.getElementById('canvas3d').style.display = 'none';
+  document.getElementById('splash').style.display = 'flex';
+}
+
+window.addEventListener('resize', () => {
+  if (renderer) {
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+  }
+});
+</script>
+</body>
+</html>
