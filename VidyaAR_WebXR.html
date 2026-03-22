@@ -3,342 +3,444 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>VidyaAR — 3D Maanav Sharir</title>
+<title>VidyaAR — AR Mode</title>
 <style>
-:root {
-  --bg:#020c16;--bg2:#041525;--bg3:#06243a;
-  --cyan:#00e5ff;--cyan2:#00b8d9;--cdim:rgba(0,229,255,0.1);
-  --green:#00ff9d;--red:#ff4d4d;
-  --text:#e0f7ff;--tdim:rgba(224,247,255,0.55);--border:rgba(0,229,255,0.18);
-}
+:root{--bg:#020c16;--cyan:#00e5ff;--green:#00ff9d;--red:#ff4d4d;--text:#e0f7ff;--tdim:rgba(224,247,255,0.55);--border:rgba(0,229,255,0.18)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;overflow:hidden}
-#splash{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 24px}
+
+/* SPLASH */
+#splash{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 22px}
 .sg{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(0,229,255,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,0.04) 1px,transparent 1px);background-size:36px 36px}
 .hc{position:absolute;width:22px;height:22px}
 .hc.tl{top:14px;left:14px;border-top:1.5px solid rgba(0,229,255,0.5);border-left:1.5px solid rgba(0,229,255,0.5)}
 .hc.tr{top:14px;right:14px;border-top:1.5px solid rgba(0,229,255,0.5);border-right:1.5px solid rgba(0,229,255,0.5)}
 .hc.bl{bottom:14px;left:14px;border-bottom:1.5px solid rgba(0,229,255,0.5);border-left:1.5px solid rgba(0,229,255,0.5)}
 .hc.br{bottom:14px;right:14px;border-bottom:1.5px solid rgba(0,229,255,0.5);border-right:1.5px solid rgba(0,229,255,0.5)}
-.logo{font-size:42px;font-weight:800;color:var(--cyan);letter-spacing:4px;margin-bottom:4px}
-.lsub{font-size:11px;color:var(--tdim);letter-spacing:3px;text-transform:uppercase;margin-bottom:28px}
-.orb{width:150px;height:150px;border-radius:50%;border:1px solid rgba(0,229,255,0.2);position:relative;display:flex;align-items:center;justify-content:center;margin-bottom:28px}
+.logo{font-size:40px;font-weight:800;color:var(--cyan);letter-spacing:4px;margin-bottom:4px}
+.lsub{font-size:11px;color:var(--tdim);letter-spacing:3px;text-transform:uppercase;margin-bottom:26px}
+.orb{width:140px;height:140px;border-radius:50%;border:1px solid rgba(0,229,255,0.2);display:flex;align-items:center;justify-content:center;margin-bottom:26px;position:relative}
 .orb::before{content:'';position:absolute;inset:-12px;border-radius:50%;border:1px solid rgba(0,229,255,0.1)}
-.orb::after{content:'';position:absolute;inset:-24px;border-radius:50%;border:1px dashed rgba(0,229,255,0.06)}
-.sem{font-size:68px;animation:fl 3s ease-in-out infinite}
+.sem{font-size:64px;animation:fl 3s ease-in-out infinite}
 @keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 .stit{font-size:19px;font-weight:700;color:#fff;margin-bottom:7px;text-align:center}
-.sdesc{font-size:13px;color:var(--tdim);text-align:center;line-height:1.7;margin-bottom:22px;max-width:290px}
-.sfeats{display:flex;flex-direction:column;gap:7px;width:100%;max-width:270px;margin-bottom:24px}
-.sfeat{display:flex;align-items:center;gap:10px;background:var(--cdim);border:1px solid var(--border);border-radius:10px;padding:9px 13px;font-size:13px;color:var(--tdim)}
-.sfeat span:first-child{font-size:17px;flex-shrink:0}
-#enterBtn{background:var(--cyan);color:#010e1a;font-size:17px;font-weight:800;padding:14px 40px;border-radius:50px;border:none;cursor:pointer;letter-spacing:2px;width:100%;max-width:270px;transition:transform 0.1s}
-#enterBtn:active{transform:scale(0.97)}
-#app{position:fixed;inset:0;display:none;flex-direction:column}
-#topbar{position:absolute;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:11px 14px;background:rgba(2,12,22,0.88);border-bottom:1px solid var(--border)}
-#tlogo{font-size:17px;font-weight:800;color:var(--cyan);letter-spacing:2px}
-#toname{font-size:12px;color:var(--tdim)}
-#tgest{font-size:10px;color:rgba(0,229,255,0.4);letter-spacing:1px}
+.sdesc{font-size:13px;color:var(--tdim);text-align:center;line-height:1.7;margin-bottom:20px;max-width:290px}
+.sfeats{display:flex;flex-direction:column;gap:7px;width:100%;max-width:270px;margin-bottom:22px}
+.sf{display:flex;align-items:center;gap:10px;background:rgba(0,229,255,0.08);border:1px solid var(--border);border-radius:10px;padding:9px 13px;font-size:13px;color:var(--tdim)}
+.sf span:first-child{font-size:17px;flex-shrink:0}
+#startBtn{background:var(--cyan);color:#010e1a;font-size:17px;font-weight:800;padding:14px 40px;border-radius:50px;border:none;cursor:pointer;letter-spacing:2px;width:100%;max-width:270px;transition:transform 0.1s}
+#startBtn:active{transform:scale(0.97)}
+#noar{font-size:13px;color:rgba(255,100,100,0.85);margin-top:14px;text-align:center;display:none;line-height:1.7}
+
+/* AR SCREEN */
+#arscreen{position:fixed;inset:0;display:none;z-index:10}
 #canvas3d{position:absolute;inset:0;z-index:1}
-#scanl{position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(0,229,255,0.3),transparent);animation:scv 4s linear infinite;z-index:2;pointer-events:none;top:54px}
-@keyframes scv{0%{top:54px}100%{top:calc(100% - 128px)}}
-#obar{position:absolute;bottom:0;left:0;right:0;z-index:50;background:rgba(2,12,22,0.93);border-top:1px solid var(--border);padding:10px 14px 18px}
-#oblabel{font-size:10px;color:rgba(0,229,255,0.5);letter-spacing:2px;text-transform:uppercase;margin-bottom:9px}
+
+/* HUD */
+#hud{position:absolute;inset:0;z-index:30;pointer-events:none}
+.hudtl{position:absolute;top:16px;left:16px;width:26px;height:26px;border-top:2px solid rgba(0,229,255,0.6);border-left:2px solid rgba(0,229,255,0.6)}
+.hudtr{position:absolute;top:16px;right:16px;width:26px;height:26px;border-top:2px solid rgba(0,229,255,0.6);border-right:2px solid rgba(0,229,255,0.6)}
+.hudbl{position:absolute;bottom:150px;left:16px;width:26px;height:26px;border-bottom:2px solid rgba(0,229,255,0.6);border-left:2px solid rgba(0,229,255,0.6)}
+.hudbr{position:absolute;bottom:150px;right:16px;width:26px;height:26px;border-bottom:2px solid rgba(0,229,255,0.6);border-right:2px solid rgba(0,229,255,0.6)}
+#applogo{position:absolute;top:18px;left:50%;transform:translateX(-50%);font-size:14px;font-weight:800;color:var(--cyan);letter-spacing:2px;pointer-events:none}
+
+/* STATUS */
+#statusbox{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(1,14,26,0.88);border:1px solid rgba(0,229,255,0.35);border-radius:14px;padding:14px 22px;font-size:14px;color:var(--cyan);text-align:center;letter-spacing:1px;pointer-events:none;white-space:nowrap;z-index:35;transition:opacity 0.3s}
+#statusbox.hide{opacity:0}
+
+/* PLACE BUTTON */
+#placebtn{position:fixed;bottom:170px;left:50%;transform:translateX(-50%);z-index:60;display:none;pointer-events:all;background:var(--cyan);color:#010e1a;font-weight:800;font-size:17px;padding:15px 38px;border-radius:50px;border:none;cursor:pointer;letter-spacing:1px;animation:pulse 1.4s ease-in-out infinite;min-width:200px;text-align:center}
+@keyframes pulse{0%,100%{box-shadow:0 0 20px rgba(0,229,255,0.45)}50%{box-shadow:0 0 38px rgba(0,229,255,0.75)}}
+#placebtn:active{transform:translateX(-50%) scale(0.96)}
+
+/* ORGAN BAR */
+#obar{position:absolute;bottom:0;left:0;right:0;z-index:50;background:rgba(1,14,26,0.93);border-top:1px solid var(--border);padding:10px 14px 18px;pointer-events:all}
+#oblbl{font-size:10px;color:rgba(0,229,255,0.5);letter-spacing:2px;text-transform:uppercase;margin-bottom:9px}
 #oscroll{display:flex;gap:9px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 #oscroll::-webkit-scrollbar{display:none}
-.obtn{flex-shrink:0;min-width:68px;background:rgba(0,229,255,0.06);border:1px solid rgba(0,229,255,0.15);border-radius:11px;padding:9px 11px;cursor:pointer;text-align:center;transition:all 0.2s}
-.obtn.active{background:rgba(0,229,255,0.18);border-color:var(--cyan)}
-.obtn .oe{font-size:20px;margin-bottom:3px}
-.obtn .on{font-size:10px;color:rgba(224,247,255,0.7);display:block}
-.obtn .oh{font-size:9px;color:rgba(0,229,255,0.5);display:block}
-#info{position:absolute;top:54px;right:0;bottom:126px;width:52%;z-index:40;background:rgba(2,12,22,0.91);border-left:1px solid var(--border);overflow-y:auto;padding:13px;display:none;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
-#info.vis{display:block}
-.iname{font-size:19px;font-weight:700;color:#fff}
-.ihi{font-size:13px;color:var(--cyan);margin-bottom:5px}
-.itag{display:inline-block;font-size:10px;background:rgba(0,229,255,0.1);color:var(--cyan2);border:1px solid rgba(0,229,255,0.25);border-radius:20px;padding:3px 9px;letter-spacing:1px;margin-bottom:9px}
-.istats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:11px}
-.istat{background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:7px 9px}
-.isl{font-size:9px;color:var(--tdim);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
-.isv{font-size:12px;font-weight:600}
-.isec{font-size:10px;color:var(--cyan);letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;border-bottom:1px solid var(--border);padding-bottom:4px}
-.idesc{font-size:12px;color:var(--tdim);line-height:1.7;margin-bottom:11px}
-.ifact{font-size:11px;color:var(--tdim);padding:5px 0;border-bottom:1px solid rgba(0,229,255,0.06);line-height:1.5}
-.ifact::before{content:'›  ';color:var(--cyan)}
-.qbox{background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:11px;margin-top:9px}
-.qq{font-size:12px;color:var(--text);line-height:1.6;margin-bottom:9px}
-.qopt{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:7px 11px;font-size:11px;color:var(--tdim);margin-bottom:5px;cursor:pointer;text-align:left;transition:all 0.2s}
-.qopt.ok{background:rgba(0,255,157,0.1);border-color:var(--green);color:var(--green)}
-.qopt.no{background:rgba(255,77,77,0.1);border-color:var(--red);color:var(--red)}
-.qres{font-size:11px;margin-top:7px;padding:6px 9px;border-radius:6px;display:none;line-height:1.5}
-.qres.show{display:block}
-.qres.ok{background:rgba(0,255,157,0.1);color:var(--green)}
-.qres.no{background:rgba(255,77,77,0.1);color:var(--red)}
-#xcls{position:absolute;top:60px;right:calc(52% + 6px);z-index:55;background:rgba(2,12,22,0.85);border:1px solid var(--border);color:var(--cyan);font-size:11px;padding:5px 9px;border-radius:7px;cursor:pointer;display:none}
+.obtn{flex-shrink:0;min-width:68px;background:rgba(0,229,255,0.06);border:1px solid rgba(0,229,255,0.15);border-radius:11px;padding:9px 11px;cursor:pointer;text-align:center;transition:all 0.2s;pointer-events:all}
+.obtn.active{background:rgba(0,229,255,0.2);border-color:var(--cyan)}
+.oe{font-size:20px;margin-bottom:3px}
+.on{font-size:10px;color:rgba(224,247,255,0.7);display:block}
+.oh{font-size:9px;color:rgba(0,229,255,0.5);display:block}
+
+/* INFO CARD */
+#icard{position:fixed;top:14px;left:12px;right:12px;z-index:65;background:rgba(1,14,26,0.94);border:1px solid rgba(0,229,255,0.28);border-radius:16px;padding:14px;display:none;pointer-events:all;max-height:48vh;overflow-y:auto}
+.ich{display:flex;align-items:center;gap:11px;margin-bottom:10px}
+.icem{font-size:30px}
+.icn{font-size:18px;font-weight:700;color:#fff}
+.ichi{font-size:13px;color:var(--cyan)}
+.iccl{margin-left:auto;background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.3);color:var(--cyan);border-radius:8px;padding:5px 11px;cursor:pointer;font-size:12px}
+.icstats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+.ics{background:#041525;border:1px solid var(--border);border-radius:8px;padding:8px 10px}
+.icsl{font-size:9px;color:var(--tdim);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
+.icsv{font-size:13px;font-weight:600;color:var(--text)}
+.icdesc{font-size:12px;color:var(--tdim);line-height:1.7;margin-bottom:9px}
+.icfact{font-size:11px;color:var(--tdim);padding:5px 0;border-bottom:1px solid rgba(0,229,255,0.07);line-height:1.5}
+.icfact::before{content:'› ';color:var(--cyan)}
+
+/* PLACED CONFIRM TOAST */
+#toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,255,157,0.15);border:1px solid var(--green);color:var(--green);border-radius:12px;padding:12px 24px;font-size:15px;font-weight:700;z-index:70;display:none;pointer-events:none;text-align:center}
 </style>
 </head>
 <body>
+
+<!-- SPLASH -->
 <div id="splash">
   <div class="sg"></div>
   <div class="hc tl"></div><div class="hc tr"></div><div class="hc bl"></div><div class="hc br"></div>
   <div class="logo">VidyaAR</div>
-  <div class="lsub">3D Interactive Learning</div>
+  <div class="lsub">Augmented Reality Learning</div>
   <div class="orb"><div class="sem" id="sem">🫀</div></div>
-  <div class="stit">Maanav Sharir — 3D Mode</div>
-  <div class="sdesc">Har organ ko 3D mein ghuma'o, zoom karo aur detail mein seekho!</div>
+  <div class="stit">Maanav Sharir — AR Mode</div>
+  <div class="sdesc">Real table ya floor par 3D organs dekho! Surface detect hone par cyan ring aayegi.</div>
   <div class="sfeats">
-    <div class="sfeat"><span>🔄</span>Finger se 360° rotate karo</div>
-    <div class="sfeat"><span>🔍</span>Pinch karke zoom in/out karo</div>
-    <div class="sfeat"><span>📚</span>Hindi mein facts + Interactive Quiz</div>
-    <div class="sfeat"><span>📱</span>Kisi bhi Android phone pe chalega</div>
+    <div class="sf"><span>📡</span>Surface detect hone par ring dikhegi</div>
+    <div class="sf"><span>📍</span>"Yahan Rakho" se organ place karo</div>
+    <div class="sf"><span>🔄</span>Neeche se alag organ chunno</div>
+    <div class="sf"><span>📚</span>Organ tap karo — facts + quiz dekho</div>
   </div>
-  <button id="enterBtn" onclick="enterApp()">🔬 3D Start Karo</button>
+  <button id="startBtn" onclick="startAR()">🔬 AR Start Karo</button>
+  <div id="noar"></div>
 </div>
 
-<div id="app">
-  <div id="topbar">
-    <div id="tlogo">VidyaAR</div>
-    <div id="toname">Heart — हृदय</div>
-    <div id="tgest">👆 Ghuma'o &nbsp; 🤏 Zoom</div>
-  </div>
-  <div id="scanl"></div>
+<!-- AR SCREEN -->
+<div id="arscreen">
   <canvas id="canvas3d"></canvas>
-  <button id="xcls" onclick="closeInfo()">✕ Band</button>
-  <div id="info">
-    <div class="iname" id="iname"></div>
-    <div class="ihi" id="ihi"></div>
-    <div class="itag" id="itag"></div>
-    <div class="istats" id="istats"></div>
-    <div class="isec">Kya hai yeh?</div>
-    <div class="idesc" id="idesc"></div>
-    <div class="isec">Facts</div>
-    <div id="ifacts"></div>
-    <div class="qbox">
-      <div class="isec" style="border:none;margin-bottom:7px">Quiz</div>
-      <div class="qq" id="qq"></div>
-      <div id="qopts"></div>
-      <div class="qres" id="qres"></div>
-    </div>
+  <div id="hud">
+    <div class="hudtl"></div><div class="hudtr"></div>
+    <div class="hudbl"></div><div class="hudbr"></div>
+    <div id="applogo">VidyaAR</div>
   </div>
-  <div id="obar">
-    <div id="oblabel">Organ chunno</div>
-    <div id="oscroll"></div>
-  </div>
+  <div id="statusbox">📱 Camera ko flat surface par point karo...</div>
 </div>
+
+<button id="placebtn" onclick="placeOrgan()">📍 Yahan Rakho!</button>
+
+<div id="obar">
+  <div id="oblbl">Organ chunno</div>
+  <div id="oscroll"></div>
+</div>
+
+<div id="icard">
+  <div class="ich">
+    <div class="icem" id="icem"></div>
+    <div><div class="icn" id="icn"></div><div class="ichi" id="ichi"></div></div>
+    <button class="iccl" onclick="closeCard()">✕</button>
+  </div>
+  <div class="icstats" id="icstats"></div>
+  <div class="icdesc" id="icdesc"></div>
+  <div id="icfacts"></div>
+</div>
+
+<div id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const organs=[
-  {id:'heart',em:'❤️',en:'Heart',hi:'हृदय',tag:'Class 6-10 • Circulatory',color:0xff3c50,em2:0x6b0010,
-   stats:[{l:'Size',v:'Mutthi'},{l:'Beats/day',v:'~1 Lakh'},{l:'Pump',v:'7500 L/day'},{l:'Weight',v:'300g'}],
-   desc:'Hriday hamare sharir ka pump hai. Yeh poore sharir mein rakt pump karta hai. Isme 4 chambers hote hain — 2 Atria aur 2 Ventricles. Ek din mein 1 lakh baar dhadakta hai.',
-   facts:['Ek din mein 7,500 liter rakt pump karta hai','Hriday ki maanspe​shi kabhi nahi thakti','Ek jeevan mein 2.5 arab baar dhadakta hai'],
-   quiz:{q:'Hriday mein kitne chambers hote hain?',opts:['2','3','4','6'],ans:2,exp:'Sahi! 4 chambers — 2 Atria + 2 Ventricles.'}},
-  {id:'brain',em:'🧠',en:'Brain',hi:'मस्तिष्क',tag:'Class 5-10 • Nervous System',color:0xb464ff,em2:0x3d0080,
-   stats:[{l:'Weight',v:'1.4 kg'},{l:'Neurons',v:'86 Billion'},{l:'Speed',v:'120 m/s'},{l:'Energy',v:'20%'}],
-   desc:'Mastishk hamare sharir ka computer hai. Sochne, yaad rakhne, dekhne aur sabhi kriyaon ko niyantrit karta hai. Skull ke andar surakshit rehta hai.',
-   facts:['86 arab nerve cells hain','Sote samay bhi kaam karta hai','73% paani se bana hai'],
-   quiz:{q:'Mastishk kitni % energy use karta hai?',opts:['5%','10%','20%','50%'],ans:2,exp:'Sahi! 20% energy use karta hai.'}},
-  {id:'lungs',em:'🫁',en:'Lungs',hi:'फेफड़े',tag:'Class 6-10 • Respiratory',color:0x64b4ff,em2:0x003070,
-   stats:[{l:'Capacity',v:'6 L'},{l:'Breaths/day',v:'23,000'},{l:'Area',v:'75 sq m'},{l:'Alveoli',v:'600M'}],
-   desc:'Phephhde shwasan tantra ke ang hain. Oxygen rakt mein aati hai aur CO2 bahar jaati hai. Inme lakhon tiny alveoli hote hain.',
-   facts:['Dahina phephhda bada hota hai','Area tennis court jitna','Roz 23,000 baar saans'],
-   quiz:{q:'Gas exchange kahan hoti hai?',opts:['Bronchi','Trachea','Alveoli','Diaphragm'],ans:2,exp:'Sahi! Alveoli mein.'}},
-  {id:'stomach',em:'🫃',en:'Stomach',hi:'आमाशय',tag:'Class 6-8 • Digestive',color:0xffb300,em2:0x5a3800,
-   stats:[{l:'Volume',v:'1-2 L'},{l:'pH',v:'1.5-3.5'},{l:'Acid',v:'HCl'},{l:'Time',v:'4-5 hrs'}],
-   desc:'Pachan tantra ka mukhya hissa. Khana acid ke saath milkar pachta hai. Iski deewaren mud kar khaane ko peesti hain.',
-   facts:['Zinc ko bhi gala sakta hai','Khali pet mutthi jitna','Har 2 hafte naya mucus layer'],
-   quiz:{q:'Aamaashay mein kaunsa acid hota hai?',opts:['Sulphuric','Hydrochloric','Nitric','Acetic'],ans:1,exp:'Sahi! HCl hota hai.'}},
-  {id:'liver',em:'🟤',en:'Liver',hi:'यकृत',tag:'Class 7-10 • Digestive',color:0xc8783c,em2:0x4a1a00,
-   stats:[{l:'Weight',v:'1.5 kg'},{l:'Functions',v:'500+'},{l:'Bile/day',v:'1000 ml'},{l:'Blood',v:'1.5L/min'}],
-   desc:'Sabse badi internal gland. Bile banata hai, rakt saaf karta hai, protein banata hai aur zeher nikalta hai.',
-   facts:['500 se zyada kaam karta hai','Khud regenerate ho sakta hai','Glucose glycogen ke roop mein store karta hai'],
-   quiz:{q:'Yakrit kaunsa ras banata hai?',opts:['Insulin','Bile','Pepsin','Amylase'],ans:1,exp:'Sahi! Bile banata hai.'}},
-  {id:'kidney',em:'🫘',en:'Kidneys',hi:'गुर्दे',tag:'Class 7-10 • Excretory',color:0xff783c,em2:0x5a1500,
+  {id:'heart',em:'❤️',en:'Heart',hi:'हृदय',col:0xff3c50,ec:0x6b0010,
+   stats:[{l:'Size',v:'Mutthi jitna'},{l:'Beats/day',v:'~1 Lakh'},{l:'Pump',v:'7500 L/day'},{l:'Weight',v:'300g'}],
+   desc:'Hriday hamare sharir ka pump hai. Yeh poore sharir mein rakt pump karta hai. Isme 4 chambers hote hain — 2 Atria aur 2 Ventricles.',
+   facts:['Ek din mein 7,500 liter rakt pump karta hai','Hriday ki maanspe​shi kabhi nahi thakti','Ek jeevan mein 2.5 arab baar dhadakta hai']},
+  {id:'brain',em:'🧠',en:'Brain',hi:'मस्तिष्क',col:0xb464ff,ec:0x3d0080,
+   stats:[{l:'Weight',v:'1.4 kg'},{l:'Neurons',v:'86 Billion'},{l:'Speed',v:'120 m/s'},{l:'Energy',v:'20% body'}],
+   desc:'Mastishk hamare sharir ka computer hai. Sochne, yaad rakhne aur sabhi kriyaon ko niyantrit karta hai.',
+   facts:['86 arab nerve cells hain','Sote samay bhi kaam karta hai','73% paani se bana hai']},
+  {id:'lungs',em:'🫁',en:'Lungs',hi:'फेफड़े',col:0x64b4ff,ec:0x003070,
+   stats:[{l:'Capacity',v:'6 Liters'},{l:'Breaths/day',v:'~23,000'},{l:'Area',v:'75 sq m'},{l:'Alveoli',v:'600M'}],
+   desc:'Phephhde shwasan tantra ke ang hain. Oxygen rakt mein aati hai aur CO2 bahar jaati hai.',
+   facts:['Dahina phephhda bada hota hai','Area tennis court jitna hai','Roz 23,000 baar saans lete hain']},
+  {id:'stomach',em:'🫃',en:'Stomach',hi:'आमाशय',col:0xffb300,ec:0x5a3800,
+   stats:[{l:'Volume',v:'1-2 Liters'},{l:'pH',v:'1.5-3.5'},{l:'Acid',v:'HCl'},{l:'Time',v:'4-5 hrs'}],
+   desc:'Pachan tantra ka mukhya hissa. Khana acid ke saath milkar pachta hai. Deewaren mud kar khaane ko peesti hain.',
+   facts:['Zinc ko bhi gala sakta hai','Khali pet mutthi jitna','Har 2 hafte naya mucus layer']},
+  {id:'kidneys',em:'🫘',en:'Kidneys',hi:'गुर्दे',col:0xff783c,ec:0x5a1500,
    stats:[{l:'Filter/day',v:'200 L'},{l:'Urine/day',v:'1-2 L'},{l:'Nephrons',v:'1M each'},{l:'Size',v:'Mutthi'}],
    desc:'Sharir ke filter hain. Rakt se vishele padarth aur atirikt paani alag karke mutra banate hain.',
-   facts:['Roz 200 liter rakt filter','Ek ke bina bhi ji sakte hain','Blood pressure control karte hain'],
-   quiz:{q:'Gurde ki filtering unit?',opts:['Alveoli','Villi','Nephron','Neuron'],ans:2,exp:'Sahi! Nephron.'}},
-  {id:'eyes',em:'👁️',en:'Eyes',hi:'आँखें',tag:'Class 5-8 • Sense Organs',color:0x00e5ff,em2:0x004466,
-   stats:[{l:'Megapixels',v:'576 MP'},{l:'Colors',v:'10 Million'},{l:'Blink/day',v:'20,000'},{l:'Muscles',v:'6 each'}],
-   desc:'Drishti indriya hain. Lens prakash focus karta hai, retina par image banti hai, phir brain tak signal jaata hai.',
-   facts:['576 megapixel ke barabar','10 million rang dekh sakte hain','Cornea mein rakt nahi bahta'],
-   quiz:{q:'Prakash focus karne wala bhag?',opts:['Retina','Cornea','Lens','Pupil'],ans:2,exp:'Sahi! Lens.'}}
+   facts:['Roz 200 liter rakt filter','Ek ke bina bhi ji sakte hain','Blood pressure control karte hain']},
+  {id:'eyes',em:'👁️',en:'Eyes',hi:'आँखें',col:0x00e5ff,ec:0x004466,
+   stats:[{l:'Megapixels',v:'576 MP'},{l:'Colors',v:'10 Million'},{l:'Blink/day',v:'20,000'},{l:'Muscles',v:'6 per eye'}],
+   desc:'Drishti indriya hain. Lens prakash focus karta hai, retina par image banti hai, signal brain tak jaata hai.',
+   facts:['576 megapixel ke barabar','10 million rang dekh sakte hain','Cornea mein rakt nahi bahta']}
 ];
 
-let scene,camera,renderer,mesh=null,drag=false,px=0,py=0,pd=0,qok=false;
+let scene,camera,renderer,xrSess=null,hitSrc=null,hitReq=false;
+let reticle,outerRing,placedMesh=null;
+let surfFound=false,placed=false,lastMatrix=new THREE.Matrix4();
+let selectedOrgan=organs[0],quizDone=false;
 const clock=new THREE.Clock();
-const sems=['❤️','🧠','🫁','🫃','🟤','🫘','👁️'];let si=0;
-const sit=setInterval(()=>{si=(si+1)%sems.length;document.getElementById('sem').textContent=sems[si];},1100);
 
-function enterApp(){
+// splash anim
+const sems=['❤️','🧠','🫁','🫃','🫘','👁️'];let si=0;
+const sit=setInterval(()=>{si=(si+1)%sems.length;document.getElementById('sem').textContent=sems[si]},1100);
+
+async function startAR(){
+  if(!navigator.xr){showNoAR();return}
+  const ok=await navigator.xr.isSessionSupported('immersive-ar').catch(()=>false);
+  if(!ok){showNoAR();return}
   clearInterval(sit);
-  document.getElementById('splash').style.display='none';
-  document.getElementById('app').style.display='flex';
-  init3D(); buildBar(); selectOrgan('heart');
+  initScene();
+  try{
+    xrSess=await navigator.xr.requestSession('immersive-ar',{
+      requiredFeatures:['hit-test'],
+      optionalFeatures:['dom-overlay'],
+      domOverlay:{root:document.body}
+    });
+    document.getElementById('splash').style.display='none';
+    document.getElementById('arscreen').style.display='block';
+    document.getElementById('obar').style.display='block';
+    buildBar();
+    renderer.xr.setReferenceSpaceType('local');
+    await renderer.xr.setSession(xrSess);
+    renderer.setAnimationLoop(onFrame);
+    xrSess.addEventListener('end',onEnd);
+  }catch(e){showNoAR('Camera permission allow karo aur dobara try karo.')}
 }
 
-function init3D(){
-  const cv=document.getElementById('canvas3d');
+function initScene(){
   scene=new THREE.Scene();
-  camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.01,100);
-  camera.position.z=2.2;
-  renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+  camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.001,1000);
+  renderer=new THREE.WebGLRenderer({canvas:document.getElementById('canvas3d'),alpha:true,antialias:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio,2));
   renderer.setSize(innerWidth,innerHeight);
-  renderer.setClearColor(0x020c16,1);
+  renderer.xr.enabled=true;
 
-  scene.add(new THREE.AmbientLight(0xffffff,0.4));
-  const d=new THREE.DirectionalLight(0x00e5ff,1.5); d.position.set(2,3,2); scene.add(d);
-  const f=new THREE.DirectionalLight(0xffffff,0.5); f.position.set(-2,-1,1); scene.add(f);
-  const p=new THREE.PointLight(0x4488ff,0.8,10); p.position.set(0,-2,-2); scene.add(p);
+  // Lights - bright so organ is clearly visible
+  scene.add(new THREE.AmbientLight(0xffffff,0.8));
+  const d=new THREE.DirectionalLight(0xffffff,1.2);d.position.set(1,3,2);scene.add(d);
+  const d2=new THREE.DirectionalLight(0x4499ff,0.6);d2.position.set(-1,1,-1);scene.add(d2);
 
-  const g=new THREE.GridHelper(6,20,0x00e5ff,0x00e5ff);
-  g.material.opacity=0.05;g.material.transparent=true;g.position.y=-1;scene.add(g);
+  // Reticle — bigger and more visible
+  const rg=new THREE.RingGeometry(0.08,0.11,36);
+  const rm=new THREE.MeshBasicMaterial({color:0x00e5ff,side:THREE.DoubleSide,transparent:true,opacity:0.9});
+  reticle=new THREE.Mesh(rg,rm);
+  reticle.rotation.x=-Math.PI/2;
+  reticle.matrixAutoUpdate=false;
+  reticle.visible=false;
+  scene.add(reticle);
 
-  const pg=new THREE.BufferGeometry();const pts=[];
-  for(let i=0;i<280;i++)pts.push((Math.random()-.5)*10,(Math.random()-.5)*10,(Math.random()-.5)*10);
-  pg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
-  scene.add(new THREE.Points(pg,new THREE.PointsMaterial({color:0x00e5ff,size:0.014,transparent:true,opacity:0.35})));
+  // Outer reticle ring
+  const org=new THREE.RingGeometry(0.14,0.155,36);
+  const orm=new THREE.MeshBasicMaterial({color:0x00e5ff,side:THREE.DoubleSide,transparent:true,opacity:0.4});
+  outerRing=new THREE.Mesh(org,orm);
+  outerRing.rotation.x=-Math.PI/2;
+  outerRing.matrixAutoUpdate=false;
+  outerRing.visible=false;
+  scene.add(outerRing);
 
-  cv.addEventListener('mousedown',e=>{drag=true;px=e.clientX;py=e.clientY});
-  cv.addEventListener('mousemove',e=>{if(drag&&mesh){mesh.rotation.y+=(e.clientX-px)*0.01;mesh.rotation.x+=(e.clientY-py)*0.01;px=e.clientX;py=e.clientY}});
-  cv.addEventListener('mouseup',()=>drag=false);
-  cv.addEventListener('touchstart',e=>{
-    if(e.touches.length===1){drag=true;px=e.touches[0].clientX;py=e.touches[0].clientY}
-    if(e.touches.length===2){drag=false;pd=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)}
-  },{passive:true});
-  cv.addEventListener('touchmove',e=>{
-    if(e.touches.length===1&&drag&&mesh){mesh.rotation.y+=(e.touches[0].clientX-px)*0.013;mesh.rotation.x+=(e.touches[0].clientY-py)*0.013;px=e.touches[0].clientX;py=e.touches[0].clientY}
-    if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);camera.position.z=Math.max(0.8,Math.min(4,camera.position.z-(d-pd)*0.005));pd=d}
-  },{passive:true});
-  cv.addEventListener('touchend',()=>drag=false);
-  cv.addEventListener('wheel',e=>{camera.position.z=Math.max(0.8,Math.min(4,camera.position.z+e.deltaY*0.002))});
-  window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-  animate();
+  window.addEventListener('resize',()=>{
+    camera.aspect=innerWidth/innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth,innerHeight);
+  });
 }
 
-function makeMesh(o){
-  if(mesh){scene.remove(mesh);mesh=null}
+function buildOrganMesh(o){
+  if(placedMesh){scene.remove(placedMesh);placedMesh=null}
   const g=new THREE.Group();
-  const mat=new THREE.MeshPhongMaterial({color:o.color,emissive:o.em2,shininess:90,transparent:true,opacity:0.92});
-  const wm=new THREE.MeshBasicMaterial({color:o.color,wireframe:true,transparent:true,opacity:0.1});
+  // BIGGER SIZE — 0.18-0.25 units = 18-25cm in AR (clearly visible on table)
+  const mat=new THREE.MeshPhongMaterial({color:o.col,emissive:o.ec,shininess:80,transparent:true,opacity:0.92});
+  const wm=new THREE.MeshBasicMaterial({color:o.col,wireframe:true,transparent:true,opacity:0.12});
 
   if(o.id==='heart'){
-    const s=new THREE.SphereGeometry(0.34,24,20);
-    const a=new THREE.Mesh(s,mat);a.position.set(-0.21,0.14,0);
-    const b=new THREE.Mesh(new THREE.SphereGeometry(0.34,24,20),mat);b.position.set(0.21,0.14,0);
-    const cg=new THREE.ConeGeometry(0.37,0.64,24);const c=new THREE.Mesh(cg,mat);c.rotation.z=Math.PI;c.position.y=-0.21;
-    const rg=new THREE.RingGeometry(0.5,0.56,32);const rm=new THREE.MeshBasicMaterial({color:o.color,side:THREE.DoubleSide,transparent:true,opacity:0.3});
-    const r=new THREE.Mesh(rg,rm);r.rotation.x=-Math.PI/2;r.position.y=-0.5;g.userData.ring=r;
-    g.add(a,b,c,r);
-  } else if(o.id==='brain'){
-    const bg=new THREE.SphereGeometry(0.45,32,24);bg.scale(1,0.85,0.9);
+    const s1=new THREE.SphereGeometry(0.12,24,20);
+    const a=new THREE.Mesh(s1,mat);a.position.set(-0.075,0.05,0);
+    const b=new THREE.Mesh(new THREE.SphereGeometry(0.12,24,20),mat);b.position.set(0.075,0.05,0);
+    const cg=new THREE.ConeGeometry(0.13,0.23,24);
+    const c=new THREE.Mesh(cg,mat);c.rotation.z=Math.PI;c.position.y=-0.075;
+    // Pulse ring
+    const rg2=new THREE.RingGeometry(0.18,0.2,32);
+    const rm2=new THREE.MeshBasicMaterial({color:o.col,side:THREE.DoubleSide,transparent:true,opacity:0.35});
+    const pr=new THREE.Mesh(rg2,rm2);pr.rotation.x=-Math.PI/2;pr.position.y=-0.15;
+    g.userData.pulseRing=pr;
+    g.add(a,b,c,pr);
+  }else if(o.id==='brain'){
+    const bg=new THREE.SphereGeometry(0.16,32,24);bg.scale(1,0.85,0.9);
     g.add(new THREE.Mesh(bg,mat));
-    const sg=new THREE.SphereGeometry(0.31,24,18);sg.scale(1,0.8,0.85);
-    const sm=new THREE.Mesh(sg,mat);sm.position.set(0,-0.27,0.14);g.add(sm);
-    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.47,20,16),wm));
-  } else if(o.id==='lungs'){
-    const lg=new THREE.SphereGeometry(0.31,20,16);lg.scale(0.78,1.38,0.7);
-    const l=new THREE.Mesh(lg,mat);l.position.set(-0.38,0,0);
-    const rg=new THREE.SphereGeometry(0.34,20,16);rg.scale(0.78,1.38,0.7);
-    const r=new THREE.Mesh(rg,mat);r.position.set(0.38,0,0);
-    const tg=new THREE.CylinderGeometry(0.055,0.055,0.45,12);
-    const t=new THREE.Mesh(tg,mat);t.position.y=0.62;
+    const sg=new THREE.SphereGeometry(0.11,24,18);sg.scale(1,0.8,0.85);
+    const sm=new THREE.Mesh(sg,mat);sm.position.set(0,-0.1,0.05);g.add(sm);
+    const wf=new THREE.Mesh(new THREE.SphereGeometry(0.165,20,16),wm);g.add(wf);
+  }else if(o.id==='lungs'){
+    const lg=new THREE.SphereGeometry(0.11,20,16);lg.scale(0.78,1.4,0.7);
+    const l=new THREE.Mesh(lg,mat);l.position.set(-0.14,0,0);
+    const rg2=new THREE.SphereGeometry(0.12,20,16);rg2.scale(0.78,1.4,0.7);
+    const r=new THREE.Mesh(rg2,mat);r.position.set(0.14,0,0);
+    const tg=new THREE.CylinderGeometry(0.02,0.02,0.16,12);
+    const t=new THREE.Mesh(tg,mat);t.position.y=0.22;
     g.add(l,r,t);
-  } else if(o.id==='stomach'){
-    const sg=new THREE.SphereGeometry(0.42,24,18);sg.scale(1.28,0.88,0.78);
+  }else if(o.id==='stomach'){
+    const sg=new THREE.SphereGeometry(0.15,24,18);sg.scale(1.28,0.88,0.78);
     g.add(new THREE.Mesh(sg,mat));
-    const wg=new THREE.SphereGeometry(0.44,16,12);wg.scale(1.28,0.88,0.78);
+    const wg=new THREE.SphereGeometry(0.155,16,12);wg.scale(1.28,0.88,0.78);
     g.add(new THREE.Mesh(wg,wm));
-  } else if(o.id==='liver'){
-    const lg=new THREE.SphereGeometry(0.46,24,18);lg.scale(1.5,0.68,0.82);
-    g.add(new THREE.Mesh(lg,mat));
-    const wg=new THREE.SphereGeometry(0.48,16,12);wg.scale(1.5,0.68,0.82);
-    g.add(new THREE.Mesh(wg,wm));
-  } else if(o.id==='kidney'){
-    const kg=new THREE.SphereGeometry(0.29,20,16);kg.scale(0.7,1.2,0.62);
-    const l=new THREE.Mesh(kg,mat);l.position.set(-0.4,0,0);
-    const k2=new THREE.SphereGeometry(0.29,20,16);k2.scale(0.7,1.2,0.62);
-    const r=new THREE.Mesh(k2,mat);r.position.set(0.4,0,0);
+  }else if(o.id==='kidneys'){
+    const kg=new THREE.SphereGeometry(0.1,20,16);kg.scale(0.7,1.2,0.62);
+    const l=new THREE.Mesh(kg,mat);l.position.set(-0.14,0,0);
+    const k2=new THREE.SphereGeometry(0.1,20,16);k2.scale(0.7,1.2,0.62);
+    const r=new THREE.Mesh(k2,mat);r.position.set(0.14,0,0);
     g.add(l,r);
-  } else if(o.id==='eyes'){
-    const eg=new THREE.SphereGeometry(0.29,24,18);
-    const l=new THREE.Mesh(eg,mat);l.position.set(-0.4,0,0);
-    const e2=new THREE.SphereGeometry(0.29,24,18);
-    const r=new THREE.Mesh(e2,mat);r.position.set(0.4,0,0);
+  }else if(o.id==='eyes'){
+    const eg=new THREE.SphereGeometry(0.1,24,18);
+    const l=new THREE.Mesh(eg,mat);l.position.set(-0.14,0,0);
+    const e2=new THREE.SphereGeometry(0.1,24,18);
+    const r=new THREE.Mesh(e2,mat);r.position.set(0.14,0,0);
     const pm=new THREE.MeshPhongMaterial({color:0x001122,shininess:200});
-    const lp=new THREE.Mesh(new THREE.SphereGeometry(0.11,12,10),pm);lp.position.set(-0.4,0,0.27);
-    const rp=new THREE.Mesh(new THREE.SphereGeometry(0.11,12,10),pm);rp.position.set(0.4,0,0.27);
+    const lp=new THREE.Mesh(new THREE.SphereGeometry(0.04,12,10),pm);lp.position.set(-0.14,0,0.09);
+    const rp=new THREE.Mesh(new THREE.SphereGeometry(0.04,12,10),pm);rp.position.set(0.14,0,0.09);
     g.add(l,r,lp,rp);
   }
-  const og=new THREE.TorusGeometry(0.72,0.007,8,60);
-  const om=new THREE.MeshBasicMaterial({color:o.color,transparent:true,opacity:0.22});
-  const orb=new THREE.Mesh(og,om);orb.rotation.x=Math.PI/2;
-  g.userData.orbit=orb;g.add(orb);
-  mesh=g;scene.add(mesh);
+
+  // Orbit ring around organ
+  const otg=new THREE.TorusGeometry(0.25,0.003,8,60);
+  const otm=new THREE.MeshBasicMaterial({color:o.col,transparent:true,opacity:0.3});
+  const ot=new THREE.Mesh(otg,otm);ot.rotation.x=Math.PI/2;
+  g.userData.orbitRing=ot;g.add(ot);
+
+  // Label plane below organ
+  placedMesh=g;
+  scene.add(placedMesh);
+  return g;
 }
 
-function animate(){
-  requestAnimationFrame(animate);
-  const t=clock.getElapsedTime();
-  if(mesh&&!drag){mesh.rotation.y=t*0.5;mesh.position.y=Math.sin(t*0.8)*0.05}
-  if(mesh?.userData.ring){mesh.userData.ring.material.opacity=0.15+Math.abs(Math.sin(t*2))*0.28;mesh.userData.ring.scale.setScalar(1+Math.sin(t*2)*0.04)}
-  if(mesh?.userData.orbit){mesh.userData.orbit.rotation.z=t*0.3}
+function onFrame(time,frame){
+  if(!frame)return;
+  const refSpace=renderer.xr.getReferenceSpace();
+  const sess=renderer.xr.getSession();
+
+  if(!hitReq){
+    sess.requestReferenceSpace('viewer').then(vs=>{
+      sess.requestHitTestSource({space:vs}).then(src=>{hitSrc=src});
+    });
+    hitReq=true;
+  }
+
+  if(hitSrc){
+    const hits=frame.getHitTestResults(hitSrc);
+    if(hits.length>0){
+      const pose=hits[0].getPose(refSpace);
+      // Update reticle
+      reticle.visible=true;outerRing.visible=true;
+      reticle.matrix.fromArray(pose.transform.matrix);
+      outerRing.matrix.fromArray(pose.transform.matrix);
+      // Save position for placement
+      lastMatrix.fromArray(pose.transform.matrix);
+
+      if(!surfFound){
+        surfFound=true;
+        setStatus('✅ Surface mila! "Yahan Rakho" dabao');
+        document.getElementById('placebtn').style.display='block';
+      }
+    }else{
+      reticle.visible=false;outerRing.visible=false;
+      if(!placed){
+        surfFound=false;
+        setStatus('📱 Camera ko flat surface par point karo...');
+        document.getElementById('placebtn').style.display='none';
+      }
+    }
+  }
+
+  // Animate placed organ
+  if(placedMesh&&placed){
+    const t=clock.getElapsedTime();
+    placedMesh.rotation.y=t*0.7;
+    placedMesh.position.y+=Math.sin(t*1.2)*0.00008;
+    if(placedMesh.userData.pulseRing){
+      placedMesh.userData.pulseRing.material.opacity=0.15+Math.abs(Math.sin(t*2))*0.35;
+      placedMesh.userData.pulseRing.scale.setScalar(1+Math.sin(t*2)*0.06);
+    }
+    if(placedMesh.userData.orbitRing)placedMesh.userData.orbitRing.rotation.z=clock.getElapsedTime()*0.4;
+  }
+
   renderer.render(scene,camera);
 }
 
+function placeOrgan(){
+  // Always try to place using last known good position
+  placed=true;
+  reticle.visible=false;outerRing.visible=false;
+  document.getElementById('placebtn').style.display='none';
+  setStatus('');
+
+  const pos=new THREE.Vector3();
+  pos.setFromMatrixPosition(lastMatrix);
+
+  buildOrganMesh(selectedOrgan);
+  placedMesh.position.copy(pos);
+  // Lift organ slightly ABOVE surface so it floats (0.15m = 15cm above table)
+  placedMesh.position.y+=0.15;
+
+  // Show toast confirmation
+  showToast('✅ '+selectedOrgan.en+' place ho gaya!\nTap karke details dekho');
+  // Show info card after 1.5s
+  setTimeout(()=>showCard(selectedOrgan),1500);
+}
+
+function showCard(o){
+  document.getElementById('icem').textContent=o.em;
+  document.getElementById('icn').textContent=o.en+' — '+o.hi;
+  document.getElementById('ichi').textContent=o.hi;
+  document.getElementById('icstats').innerHTML=o.stats.map(s=>`<div class="ics"><div class="icsl">${s.l}</div><div class="icsv">${s.v}</div></div>`).join('');
+  document.getElementById('icdesc').textContent=o.desc;
+  document.getElementById('icfacts').innerHTML=o.facts.map(f=>`<div class="icfact">${f}</div>`).join('');
+  document.getElementById('icard').style.display='block';
+}
+
+function closeCard(){document.getElementById('icard').style.display='none'}
+
 function buildBar(){
-  const sc=document.getElementById('oscroll');
+  const sc=document.getElementById('oscroll');sc.innerHTML='';
   organs.forEach(o=>{
     const b=document.createElement('div');
-    b.className='obtn'+(o.id==='heart'?' active':'');
+    b.className='obtn'+(o.id===selectedOrgan.id?' active':'');
     b.id='ob-'+o.id;
     b.innerHTML=`<div class="oe">${o.em}</div><span class="on">${o.en}</span><span class="oh">${o.hi}</span>`;
-    b.onclick=()=>selectOrgan(o.id);
+    b.onclick=()=>{
+      selectedOrgan=o;
+      document.querySelectorAll('.obtn').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+      // Reset placement
+      if(placed){placed=false;surfFound=false;
+        setStatus('📱 Camera ko flat surface par point karo...');
+        document.getElementById('icard').style.display='none';
+      }
+    };
     sc.appendChild(b);
   });
 }
 
-function selectOrgan(id){
-  const o=organs.find(x=>x.id===id);if(!o)return;
-  document.querySelectorAll('.obtn').forEach(b=>b.classList.remove('active'));
-  const btn=document.getElementById('ob-'+id);
-  if(btn){btn.classList.add('active');btn.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})}
-  document.getElementById('toname').textContent=o.en+' — '+o.hi;
-  makeMesh(o);showInfo(o);
+function setStatus(msg){
+  const el=document.getElementById('statusbox');
+  el.textContent=msg;
+  el.classList.toggle('hide',!msg);
 }
 
-function showInfo(o){
-  qok=false;
-  document.getElementById('iname').textContent=o.en;
-  document.getElementById('ihi').textContent=o.hi;
-  document.getElementById('itag').textContent=o.tag;
-  document.getElementById('idesc').textContent=o.desc;
-  document.getElementById('istats').innerHTML=o.stats.map(s=>`<div class="istat"><div class="isl">${s.l}</div><div class="isv">${s.v}</div></div>`).join('');
-  document.getElementById('ifacts').innerHTML=o.facts.map(f=>`<div class="ifact">${f}</div>`).join('');
-  document.getElementById('qq').textContent=o.quiz.q;
-  document.getElementById('qopts').innerHTML=o.quiz.opts.map((op,i)=>`<button class="qopt" onclick="ansQ(${i},'${o.id}')">${op}</button>`).join('');
-  document.getElementById('qres').className='qres';
-  document.getElementById('qres').textContent='';
-  document.getElementById('info').classList.add('vis');
-  document.getElementById('xcls').style.display='block';
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.display='block';
+  setTimeout(()=>t.style.display='none',2500);
 }
 
-function ansQ(i,id){
-  if(qok)return;qok=true;
-  const o=organs.find(x=>x.id===id);
-  document.querySelectorAll('.qopt').forEach((b,j)=>{
-    if(j===o.quiz.ans)b.classList.add('ok');
-    else if(j===i)b.classList.add('no');
-  });
-  const r=document.getElementById('qres');
-  r.textContent=i===o.quiz.ans?'✅ '+o.quiz.exp:'❌ Galat! Sahi: '+o.quiz.opts[o.quiz.ans];
-  r.className='qres show '+(i===o.quiz.ans?'ok':'no');
+function showNoAR(msg){
+  const el=document.getElementById('noar');
+  el.style.display='block';
+  el.innerHTML=msg||`⚠️ <b>WebXR support nahi mila.</b><br><br>
+  ✅ Chrome latest version chahiye<br>
+  ✅ HTTPS link use karo (GitHub Pages ✓)<br>
+  ✅ Google Play Services for AR install karo<br><br>
+  <a href="https://play.google.com/store/apps/details?id=com.google.ar.core" style="color:var(--cyan)" target="_blank">➤ ARCore Install karo</a>`;
+  document.getElementById('startBtn').disabled=true;
+  document.getElementById('startBtn').style.opacity='0.4';
 }
 
-function closeInfo(){
-  document.getElementById('info').classList.remove('vis');
-  document.getElementById('xcls').style.display='none';
+function onEnd(){
+  xrSess=null;hitSrc=null;hitReq=false;placed=false;surfFound=false;placedMesh=null;
+  document.getElementById('arscreen').style.display='none';
+  document.getElementById('obar').style.display='none';
+  document.getElementById('icard').style.display='none';
+  document.getElementById('placebtn').style.display='none';
+  document.getElementById('splash').style.display='flex';
 }
 </script>
 </body>
